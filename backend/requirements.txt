@@ -7,5 +7,6 @@ psycopg[binary]>=3.2
 pyjwt>=2.9
 redis>=5
 celery>=5.4
+packaging>=24  # needed by the Redis transport of Celery, which does not install it itself
 httpx>=0.27
 sentry-sdk[fastapi]>=2
