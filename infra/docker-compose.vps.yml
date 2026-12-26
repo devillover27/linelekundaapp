@@ -1,0 +1,10 @@
+# For a server where Nginx already runs other websites.
+# Turn it on in .env:  COMPOSE_FILE=docker-compose.yml:docker-compose.vps.yml
+# The app then listens only on 127.0.0.1, and the server's own Nginx sends app.linelekunda.com to it.
+services:
+  api:
+    ports: ["127.0.0.1:18100:8000"]
+  web:
+    ports: ["127.0.0.1:13100:3000"]
+  nginx:
+    profiles: ["not-used-on-shared-server"]
