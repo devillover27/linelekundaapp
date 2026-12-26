@@ -1,0 +1,53 @@
+name: linelekunda
+x-backend: &backend
+  build: ../backend
+  restart: unless-stopped
+  environment: &env
+    ENV: production
+    DATABASE_URL: postgresql+psycopg://linelekunda:${POSTGRES_PASSWORD:?}@postgres:5432/linelekunda
+    REDIS_URL: redis://redis:6379/0
+    JOBS_INLINE: "false"
+    SECRET_KEY: ${SECRET_KEY:?}
+    ADMIN_EMAILS: ${ADMIN_EMAILS:?}
+    SMTP_HOST: ${SMTP_HOST:?}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_USER: ${SMTP_USER:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    SMTP_FROM: ${SMTP_FROM:?}
+    SENTRY_DSN: ${SENTRY_DSN:-}
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: linelekunda, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?}", POSTGRES_DB: linelekunda }
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U linelekunda"], interval: 5s, retries: 20 }
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+  migrate:
+    <<: *backend
+    restart: "no"
+    command: alembic upgrade head
+    depends_on: { postgres: { condition: service_healthy } }
+  api:
+    <<: *backend
+    depends_on: { migrate: { condition: service_completed_successfully }, redis: { condition: service_started } }
+  worker:
+    <<: *backend
+    command: celery -A app.jobs:celery worker --loglevel=info --concurrency=2
+    depends_on: { redis: { condition: service_started } }
+  web:
+    build: ../web
+    restart: unless-stopped
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { DOMAIN: "${DOMAIN:?}" }
+    volumes:
+      - ./nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro
+    depends_on: [api, web]
+volumes: { pg: {} }

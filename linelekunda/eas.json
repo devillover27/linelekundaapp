@@ -1,0 +1,28 @@
+{
+  "cli": {
+    "version": ">= 16.0.1",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "environment": "preview",
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "production": {
+      "environment": "production",
+      "autoIncrement": true
+    },
+    "test": {
+      "extends": "preview",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://not-set.invalid"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}
