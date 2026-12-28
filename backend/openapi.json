@@ -192,6 +192,78 @@
     }
    }
   },
+  "/api/banner": {
+   "get": {
+    "tags": [
+     "banner"
+    ],
+    "summary": "Get Banner",
+    "operationId": "get_banner",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BannerOut"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/admin/banner": {
+   "put": {
+    "tags": [
+     "banner"
+    ],
+    "summary": "Save Banner",
+    "operationId": "save_banner",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BannerIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BannerOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
   "/api/me": {
    "get": {
     "tags": [
@@ -378,6 +450,153 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/coupons/check": {
+   "post": {
+    "tags": [
+     "offers"
+    ],
+    "summary": "Check Coupon",
+    "description": "Only a preview. The coupon is checked again, and taken, when the booking is made.",
+    "operationId": "check_coupon",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CouponCheckIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CouponCheck"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/me/coupons": {
+   "get": {
+    "tags": [
+     "offers"
+    ],
+    "summary": "My Coupons",
+    "operationId": "my_coupons",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/MyCoupon"
+         },
+         "type": "array",
+         "title": "Response My Coupons"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/me/referral": {
+   "get": {
+    "tags": [
+     "offers"
+    ],
+    "summary": "My Referral",
+    "operationId": "my_referral",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MyReferral"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "offers"
+    ],
+    "summary": "Enter Referral Code",
+    "operationId": "enter_referral_code",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReferralIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CouponCheck"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
      }
     },
     "security": [
@@ -1322,6 +1541,193 @@
     }
    }
   },
+  "/api/admin/coupons": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Coupons",
+    "description": "Coupons made in the dashboard. Personal referral bonuses are left out.",
+    "operationId": "coupons",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CouponOut"
+         },
+         "type": "array",
+         "title": "Response Coupons"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Add Coupon",
+    "operationId": "add_coupon",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CouponIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CouponOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/admin/coupons/{row_id}": {
+   "put": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Edit Coupon",
+    "operationId": "edit_coupon",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "row_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Row Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CouponIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CouponOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/referrals": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Referrals",
+    "operationId": "referrals",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 100,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ReferralOut"
+         },
+         "title": "Response Referrals"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/admin/doctors/{row_id}": {
    "put": {
     "tags": [
@@ -1581,6 +1987,346 @@
     ],
     "title": "AssignIn"
    },
+   "BannerIn": {
+    "properties": {
+     "tag": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Tag",
+      "default": "LINELEKUNDA CARE"
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Note",
+      "default": "24/7 Support"
+     },
+     "title": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 2,
+      "title": "Title",
+      "default": "Direct Clinic & Home Care"
+     },
+     "body": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Body",
+      "default": "Request a doctor visit, lab pickup or ambulance. Our care team confirms and assigns your visit directly."
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active",
+      "default": true
+     }
+    },
+    "type": "object",
+    "title": "BannerIn",
+    "description": "The defaults are shown until an admin saves something else."
+   },
+   "BannerOut": {
+    "properties": {
+     "tag": {
+      "type": "string",
+      "title": "Tag"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "body": {
+      "type": "string",
+      "title": "Body"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active"
+     }
+    },
+    "type": "object",
+    "required": [
+     "tag",
+     "note",
+     "title",
+     "body",
+     "active"
+    ],
+    "title": "BannerOut"
+   },
+   "CouponCheck": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "discount": {
+      "type": "string",
+      "title": "Discount"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "description",
+     "discount"
+    ],
+    "title": "CouponCheck"
+   },
+   "CouponCheckIn": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Code"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/Kind"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "kind"
+    ],
+    "title": "CouponCheckIn"
+   },
+   "CouponIn": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9-]{3,20}$",
+      "title": "Code"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Description",
+      "default": ""
+     },
+     "discount_type": {
+      "$ref": "#/components/schemas/DiscountType"
+     },
+     "value": {
+      "type": "integer",
+      "maximum": 100000.0,
+      "minimum": 1.0,
+      "title": "Value"
+     },
+     "max_discount": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 100000.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Discount"
+     },
+     "kinds": {
+      "items": {
+       "type": "string",
+       "enum": [
+        "DOCTOR",
+        "PACKAGE",
+        "PHYSIO",
+        "LAB"
+       ]
+      },
+      "type": "array",
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Kinds"
+     },
+     "starts_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Starts At"
+     },
+     "ends_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ends At"
+     },
+     "max_uses": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 1000000.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Uses"
+     },
+     "per_user_limit": {
+      "type": "integer",
+      "maximum": 1000.0,
+      "minimum": 1.0,
+      "title": "Per User Limit",
+      "default": 1
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "discount_type",
+     "value",
+     "kinds"
+    ],
+    "title": "CouponIn"
+   },
+   "CouponOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "discount": {
+      "type": "string",
+      "title": "Discount"
+     },
+     "discount_type": {
+      "$ref": "#/components/schemas/DiscountType"
+     },
+     "value": {
+      "type": "integer",
+      "title": "Value"
+     },
+     "max_discount": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Discount"
+     },
+     "kinds": {
+      "items": {
+       "$ref": "#/components/schemas/Kind"
+      },
+      "type": "array",
+      "title": "Kinds"
+     },
+     "starts_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Starts At"
+     },
+     "ends_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ends At"
+     },
+     "max_uses": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Uses"
+     },
+     "per_user_limit": {
+      "type": "integer",
+      "title": "Per User Limit"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active"
+     },
+     "used": {
+      "type": "integer",
+      "title": "Used",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "code",
+     "description",
+     "discount",
+     "discount_type",
+     "value",
+     "max_discount",
+     "kinds",
+     "starts_at",
+     "ends_at",
+     "max_uses",
+     "per_user_limit",
+     "active"
+    ],
+    "title": "CouponOut"
+   },
+   "DiscountType": {
+    "type": "string",
+    "enum": [
+     "PERCENT",
+     "FLAT"
+    ],
+    "title": "DiscountType"
+   },
    "DispatchIn": {
     "properties": {
      "ambulance_id": {
@@ -1711,6 +2457,90 @@
      "LAB"
     ],
     "title": "Kind"
+   },
+   "MyCoupon": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "discount": {
+      "type": "string",
+      "title": "Discount"
+     },
+     "ends_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ends At"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "READY",
+       "USED",
+       "EXPIRED"
+      ],
+      "title": "State",
+      "default": "READY"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "description",
+     "discount",
+     "ends_at"
+    ],
+    "title": "MyCoupon"
+   },
+   "MyReferral": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "bonus_referrer": {
+      "type": "integer",
+      "title": "Bonus Referrer"
+     },
+     "bonus_friend": {
+      "type": "integer",
+      "title": "Bonus Friend"
+     },
+     "joined": {
+      "type": "integer",
+      "title": "Joined"
+     },
+     "rewarded": {
+      "type": "integer",
+      "title": "Rewarded"
+     },
+     "can_enter_code": {
+      "type": "boolean",
+      "title": "Can Enter Code"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "bonus_referrer",
+     "bonus_friend",
+     "joined",
+     "rewarded",
+     "can_enter_code"
+    ],
+    "title": "MyReferral"
    },
    "NotificationOut": {
     "properties": {
@@ -1861,6 +2691,74 @@
     ],
     "title": "PushTokenIn"
    },
+   "ReferralIn": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Code"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code"
+    ],
+    "title": "ReferralIn"
+   },
+   "ReferralOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "friend_name": {
+      "type": "string",
+      "title": "Friend Name"
+     },
+     "friend_phone": {
+      "type": "string",
+      "title": "Friend Phone"
+     },
+     "referrer_name": {
+      "type": "string",
+      "title": "Referrer Name"
+     },
+     "referrer_phone": {
+      "type": "string",
+      "title": "Referrer Phone"
+     },
+     "joined_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Joined At"
+     },
+     "rewarded_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rewarded At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "friend_name",
+     "friend_phone",
+     "referrer_name",
+     "referrer_phone",
+     "joined_at",
+     "rewarded_at"
+    ],
+    "title": "ReferralOut"
+   },
    "RefreshIn": {
     "properties": {
      "refresh_token": {
@@ -1956,6 +2854,18 @@
       ],
       "title": "Longitude"
      },
+     "preferred_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preferred At"
+     },
      "visit_window": {
       "type": "string",
       "maxLength": 80,
@@ -1973,6 +2883,12 @@
        }
       ],
       "title": "Package Id"
+     },
+     "coupon_code": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Coupon Code",
+      "default": ""
      }
     },
     "type": "object",
@@ -2074,6 +2990,18 @@
       ],
       "title": "Longitude"
      },
+     "preferred_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preferred At"
+     },
      "visit_window": {
       "type": "string",
       "title": "Visit Window"
@@ -2110,6 +3038,14 @@
       ],
       "title": "Ambulance Id"
      },
+     "coupon_code": {
+      "type": "string",
+      "title": "Coupon Code"
+     },
+     "discount": {
+      "type": "string",
+      "title": "Discount"
+     },
      "scheduled_at": {
       "anyOf": [
        {
@@ -2145,11 +3081,14 @@
      "address",
      "latitude",
      "longitude",
+     "preferred_at",
      "visit_window",
      "instructions",
      "assignee",
      "doctor_id",
      "ambulance_id",
+     "coupon_code",
+     "discount",
      "scheduled_at",
      "created_at"
     ],

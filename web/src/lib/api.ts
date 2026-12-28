@@ -9,6 +9,10 @@ export type Doctor = S["DoctorOut"];
 export type Ambulance = S["AmbulanceOut"];
 export type HealthPackage = S["PackageOut"];
 export type PackageInput = S["PackageIn"];
+export type Banner = S["BannerOut"];
+export type Coupon = S["CouponOut"];
+export type CouponInput = S["CouponIn"];
+export type Referral = S["ReferralOut"];
 export type Stats = S["Stats"];
 export type Path = keyof paths;
 

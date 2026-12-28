@@ -1,5 +1,6 @@
 import logging
 import secrets
+import uuid
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -30,7 +31,7 @@ def build_request(db: Session, data: RequestIn, user: User | None) -> ServiceReq
         title = package.title
     else:
         data = data.model_copy(update={"package_id": None})
-    return ServiceRequest(**data.model_dump(), title=title, code=new_code(data.kind),
+    return ServiceRequest(**data.model_dump(exclude={"coupon_code"}), title=title, code=new_code(data.kind),
                           user_id=user.id if user else None)
 
 
@@ -38,18 +39,18 @@ def audit(db: Session, actor: User, action: str, target: str) -> None:
     db.add(AuditLog(actor_id=actor.id, action=action, target=target))
 
 
-def add_notification(db: Session, req: ServiceRequest, title: str, body: str) -> None:
-    if req.user_id:
-        db.add(Notification(user_id=req.user_id, title=title, body=body))
+def add_notification(db: Session, user_id: uuid.UUID | None, title: str, body: str) -> None:
+    if user_id:
+        db.add(Notification(user_id=user_id, title=title, body=body))
 
 
-def push_after_commit(db: Session, req: ServiceRequest, title: str, body: str) -> None:
+def push_after_commit(db: Session, user_id: uuid.UUID | None, title: str, body: str) -> None:
     """Best effort: a push problem must never undo or fail a confirmed booking."""
-    if not req.user_id:
+    if not user_id:
         return
     try:
-        tokens = list(db.scalars(select(PushToken.token).where(PushToken.user_id == req.user_id)))
+        tokens = list(db.scalars(select(PushToken.token).where(PushToken.user_id == user_id)))
         if tokens:
             jobs.send_push.delay(tokens, title, body)
     except Exception:
-        log.exception("Push notification failed for %s", req.code)
+        log.exception("Push notification failed for user %s", user_id)

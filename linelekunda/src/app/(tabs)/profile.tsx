@@ -69,6 +69,10 @@ export default function Profile() {
       <Card style={{ paddingVertical: 4 }}>
         <Row icon="file-document-outline" title="Request History" onPress={() => router.navigate('/bookings')} />
         <Divider />
+        <Row icon="ticket-percent-outline" title="My Coupons" onPress={() => router.push('/coupons')} />
+        <Divider />
+        <Row icon="gift-outline" title="Refer & Earn" onPress={() => router.push('/refer')} />
+        <Divider />
         <Row icon="phone-alert" title={`Emergency Call (${EMERGENCY_PHONE})`} color={colors.danger} onPress={() => void Linking.openURL(`tel:${EMERGENCY_PHONE}`)} />
         <Divider />
         <Row icon="logout" title="Sign Out" color={colors.danger} onPress={() => setAsking(true)} />

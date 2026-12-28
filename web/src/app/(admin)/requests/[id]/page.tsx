@@ -37,9 +37,13 @@ function useAct(r: ServiceRequest, path: string) {
 
 function Assign({ r }: { r: ServiceRequest }) {
   const isDoctor = r.kind === "DOCTOR";
-  const start = istParts(r.scheduled_at ? new Date(r.scheduled_at) : new Date(Date.now() + 86_400_000));
+  // Starts from the confirmed time, or else the time the patient asked for.
+  const known = r.scheduled_at ?? r.preferred_at;
+  const start = istParts(known ? new Date(known) : new Date(Date.now() + 86_400_000));
   const [date, setDate] = useState(start.date);
-  const [time, setTime] = useState(r.scheduled_at ? start.time : "10:00");
+  // Doctors work in half-hour slots, and only equal times count as a double booking.
+  const slot = isDoctor && !r.scheduled_at ? `${start.time.slice(0, 2)}:${+start.time.slice(3) < 30 ? "00" : "30"}` : start.time;
+  const [time, setTime] = useState(known ? slot : "10:00");
   const [doctor, setDoctor] = useState(r.doctor_id ?? "");
   const [person, setPerson] = useState(isDoctor ? "" : r.assignee);
   const at = date ? fromIst(date, time) : "";
@@ -139,6 +143,13 @@ export default function RequestPage() {
       <div className="grid items-start gap-5 p-4 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <Card>
           <p className="mb-3 text-sm font-semibold text-action">{r.code}</p>
+          {r.discount ? (
+            <div className="mb-3 rounded-xl bg-success-bg px-3 py-2.5 text-success">
+              <p className="text-xs font-semibold">TAKE OFF THE BILL</p>
+              <p className="font-semibold">{r.discount}</p>
+              <p className="text-xs">Coupon {r.coupon_code}</p>
+            </div>
+          ) : null}
           <dl className="space-y-3">
             <Item label={amb ? "Patient & Caller" : "Patient"}>{r.patient_name}</Item>
             <Item label="Phone"><a className="text-action underline" href={`tel:${r.phone.replace(/[^+\d]/g, "")}`}>{r.phone}</a></Item>
@@ -147,7 +158,7 @@ export default function RequestPage() {
             <Item label="Reported Symptoms">{r.symptoms}</Item>
             <Item label={amb ? "Pickup Location" : "Address"}>{r.address}</Item>
             {r.latitude != null && r.longitude != null ? <Item label="GPS"><a className="text-action underline" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${r.latitude},${r.longitude}`}>Open in Google Maps</a></Item> : null}
-            <Item label="Preferred Visit Window">{r.visit_window}</Item>
+            <Item label="Patient Asked For">{r.preferred_at ? formatIst(r.preferred_at) : r.visit_window}</Item>
             <Item label="Requested">{formatIst(r.created_at)}</Item>
             <Item label="Assigned To">{r.assignee}</Item>
             <Item label="Confirmed For">{r.scheduled_at ? formatIst(r.scheduled_at) : null}</Item>

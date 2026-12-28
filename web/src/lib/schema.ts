@@ -58,6 +58,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/banner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Banner */
+        get: operations["get_banner"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/banner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Banner */
+        put: operations["save_banner"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me": {
         parameters: {
             query?: never;
@@ -122,6 +156,61 @@ export interface paths {
         put?: never;
         /** Mark Read */
         post: operations["mark_read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/coupons/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Coupon
+         * @description Only a preview. The coupon is checked again, and taken, when the booking is made.
+         */
+        post: operations["check_coupon"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/coupons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Coupons */
+        get: operations["my_coupons"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/referral": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Referral */
+        get: operations["my_referral"];
+        put?: never;
+        /** Enter Referral Code */
+        post: operations["enter_referral_code"];
         delete?: never;
         options?: never;
         head?: never;
@@ -374,6 +463,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/coupons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Coupons
+         * @description Coupons made in the dashboard. Personal referral bonuses are left out.
+         */
+        get: operations["coupons"];
+        put?: never;
+        /** Add Coupon */
+        post: operations["add_coupon"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/coupons/{row_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit Coupon */
+        put: operations["edit_coupon"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/referrals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Referrals */
+        get: operations["referrals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/doctors/{row_id}": {
         parameters: {
             query?: never;
@@ -492,6 +636,139 @@ export interface components {
              */
             scheduled_at: string;
         };
+        /**
+         * BannerIn
+         * @description The defaults are shown until an admin saves something else.
+         */
+        BannerIn: {
+            /**
+             * Tag
+             * @default LINELEKUNDA CARE
+             */
+            tag?: string;
+            /**
+             * Note
+             * @default 24/7 Support
+             */
+            note?: string;
+            /**
+             * Title
+             * @default Direct Clinic & Home Care
+             */
+            title?: string;
+            /**
+             * Body
+             * @default Request a doctor visit, lab pickup or ambulance. Our care team confirms and assigns your visit directly.
+             */
+            body?: string;
+            /**
+             * Active
+             * @default true
+             */
+            active?: boolean;
+        };
+        /** BannerOut */
+        BannerOut: {
+            /** Tag */
+            tag: string;
+            /** Note */
+            note: string;
+            /** Title */
+            title: string;
+            /** Body */
+            body: string;
+            /** Active */
+            active: boolean;
+        };
+        /** CouponCheck */
+        CouponCheck: {
+            /** Code */
+            code: string;
+            /** Description */
+            description: string;
+            /** Discount */
+            discount: string;
+        };
+        /** CouponCheckIn */
+        CouponCheckIn: {
+            /** Code */
+            code: string;
+            kind: components["schemas"]["Kind"];
+        };
+        /** CouponIn */
+        CouponIn: {
+            /** Code */
+            code: string;
+            /**
+             * Description
+             * @default
+             */
+            description?: string;
+            discount_type: components["schemas"]["DiscountType"];
+            /** Value */
+            value: number;
+            /** Max Discount */
+            max_discount?: number | null;
+            /** Kinds */
+            kinds: ("DOCTOR" | "PACKAGE" | "PHYSIO" | "LAB")[];
+            /** Starts At */
+            starts_at?: string | null;
+            /** Ends At */
+            ends_at?: string | null;
+            /** Max Uses */
+            max_uses?: number | null;
+            /**
+             * Per User Limit
+             * @default 1
+             */
+            per_user_limit?: number;
+            /**
+             * Active
+             * @default true
+             */
+            active?: boolean;
+        };
+        /** CouponOut */
+        CouponOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Description */
+            description: string;
+            /** Discount */
+            discount: string;
+            discount_type: components["schemas"]["DiscountType"];
+            /** Value */
+            value: number;
+            /** Max Discount */
+            max_discount: number | null;
+            /** Kinds */
+            kinds: components["schemas"]["Kind"][];
+            /** Starts At */
+            starts_at: string | null;
+            /** Ends At */
+            ends_at: string | null;
+            /** Max Uses */
+            max_uses: number | null;
+            /** Per User Limit */
+            per_user_limit: number;
+            /** Active */
+            active: boolean;
+            /**
+             * Used
+             * @default 0
+             */
+            used?: number;
+        };
+        /**
+         * DiscountType
+         * @enum {string}
+         */
+        DiscountType: "PERCENT" | "FLAT";
         /** DispatchIn */
         DispatchIn: {
             /**
@@ -558,6 +835,38 @@ export interface components {
          * @enum {string}
          */
         Kind: "DOCTOR" | "AMBULANCE" | "PACKAGE" | "PHYSIO" | "LAB";
+        /** MyCoupon */
+        MyCoupon: {
+            /** Code */
+            code: string;
+            /** Description */
+            description: string;
+            /** Discount */
+            discount: string;
+            /** Ends At */
+            ends_at: string | null;
+            /**
+             * State
+             * @default READY
+             * @enum {string}
+             */
+            state?: "READY" | "USED" | "EXPIRED";
+        };
+        /** MyReferral */
+        MyReferral: {
+            /** Code */
+            code: string;
+            /** Bonus Referrer */
+            bonus_referrer: number;
+            /** Bonus Friend */
+            bonus_friend: number;
+            /** Joined */
+            joined: number;
+            /** Rewarded */
+            rewarded: number;
+            /** Can Enter Code */
+            can_enter_code: boolean;
+        };
         /** NotificationOut */
         NotificationOut: {
             /**
@@ -633,6 +942,34 @@ export interface components {
             /** Token */
             token: string;
         };
+        /** ReferralIn */
+        ReferralIn: {
+            /** Code */
+            code: string;
+        };
+        /** ReferralOut */
+        ReferralOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Friend Name */
+            friend_name: string;
+            /** Friend Phone */
+            friend_phone: string;
+            /** Referrer Name */
+            referrer_name: string;
+            /** Referrer Phone */
+            referrer_phone: string;
+            /**
+             * Joined At
+             * Format: date-time
+             */
+            joined_at: string;
+            /** Rewarded At */
+            rewarded_at: string | null;
+        };
         /** RefreshIn */
         RefreshIn: {
             /** Refresh Token */
@@ -671,6 +1008,8 @@ export interface components {
             latitude?: number | null;
             /** Longitude */
             longitude?: number | null;
+            /** Preferred At */
+            preferred_at?: string | null;
             /**
              * Visit Window
              * @default
@@ -678,6 +1017,11 @@ export interface components {
             visit_window?: string;
             /** Package Id */
             package_id?: string | null;
+            /**
+             * Coupon Code
+             * @default
+             */
+            coupon_code?: string;
         };
         /** RequestOut */
         RequestOut: {
@@ -712,6 +1056,8 @@ export interface components {
             latitude: number | null;
             /** Longitude */
             longitude: number | null;
+            /** Preferred At */
+            preferred_at: string | null;
             /** Visit Window */
             visit_window: string;
             /** Instructions */
@@ -722,6 +1068,10 @@ export interface components {
             doctor_id: string | null;
             /** Ambulance Id */
             ambulance_id: string | null;
+            /** Coupon Code */
+            coupon_code: string;
+            /** Discount */
+            discount: string;
             /** Scheduled At */
             scheduled_at: string | null;
             /**
@@ -952,6 +1302,59 @@ export interface operations {
             };
         };
     };
+    get_banner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BannerOut"];
+                };
+            };
+        };
+    };
+    save_banner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BannerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BannerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_me: {
         parameters: {
             query?: never;
@@ -1102,6 +1505,112 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    check_coupon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CouponCheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouponCheck"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_coupons: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyCoupon"][];
+                };
+            };
+        };
+    };
+    my_referral: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyReferral"];
+                };
+            };
+        };
+    };
+    enter_referral_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReferralIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouponCheck"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
@@ -1658,6 +2167,125 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PackageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    coupons: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouponOut"][];
+                };
+            };
+        };
+    };
+    add_coupon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CouponIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouponOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_coupon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                row_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CouponIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouponOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    referrals: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferralOut"][];
                 };
             };
             /** @description Validation Error */

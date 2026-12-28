@@ -1,7 +1,7 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { Ambulance, LayoutGrid, LogOut, Package, Stethoscope, Users } from "lucide-react";
+import { Ambulance, Gift, LayoutGrid, LogOut, Megaphone, Package, Stethoscope, TicketPercent, Users } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -15,6 +15,9 @@ const nav = [
   ["/appointments", "Doctor Appointments", Stethoscope],
   ["/ambulance", "Ambulance Dispatch", Ambulance],
   ["/packages", "Health Packages", Package],
+  ["/banner", "Home Banner", Megaphone],
+  ["/coupons", "Coupons", TicketPercent],
+  ["/referrals", "Referrals", Gift],
   ["/patients", "Patient Directory", Users],
 ] as const;
 

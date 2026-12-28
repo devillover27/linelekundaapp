@@ -35,7 +35,17 @@ In the [Firebase console](https://console.firebase.google.com/project/linelekund
 4. Commit those two files (they hold no secrets), because the cloud build only sees files known to git.
 5. Development build for your phone: `cd linelekunda`, `npx eas-cli@latest build -p android --profile development`
 
-For testing without real SMS, add a test number and code under Sign-in method > Phone.
+For testing without real SMS, add a test number and code under Sign-in method > Phone. Remove it before launch.
+
+Keep `@react-native-firebase` on 26.x while the app is on Expo SDK 58. Version 27 needs Kotlin 2.4, which SDK 58 does
+not support, so the Android build fails.
+
+## Coupons and Refer & Earn
+There is no online payment. A coupon is saved on the booking and staff take the discount off the bill; the dashboard
+shows it on the request page. Make coupons under **Coupons** in the dashboard.
+A new patient can enter a friend's code within 7 days of joining and gets a coupon at once. The person who invited them gets one when
+that patient's first booking (not an ambulance) is marked completed. Amounts are in `backend/app/config.py`
+(`referral_*`).
 
 ## Tests
 `cd backend`, then `.venv\Scripts\python -m pytest -q`. After changing the API, export `openapi.json` and run

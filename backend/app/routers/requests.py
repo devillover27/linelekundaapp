@@ -7,9 +7,11 @@ from sqlalchemy.exc import IntegrityError
 from ..models import ServiceRequest, Status
 from ..schemas import RequestIn, RequestOut
 from ..security import CurrentUser, Db
-from ..services import build_request
+from ..offers import CouponError, use_coupon
+from ..services import add_notification, build_request, push_after_commit
 
 router = APIRouter(prefix="/api/requests", tags=["requests"])
+NOT_APPLIED = "Coupon not applied"
 
 
 @router.get("")
@@ -31,6 +33,14 @@ def create_request(body: RequestIn, user: CurrentUser, db: Db) -> RequestOut:
         req = build_request(db, body, user)
     except LookupError as e:
         raise HTTPException(404, str(e)) from None
+    refused = ""
+    if body.coupon_code:
+        try:
+            use_coupon(db, req, body.coupon_code, user)
+        except CouponError as e:
+            # It may have waited offline while the coupon ran out. Care matters more: book it anyway and say why.
+            refused = f"{body.coupon_code} was not applied to {req.title} ({req.code}). {e}"
+            add_notification(db, user_id, NOT_APPLIED, refused)
     db.add(req)
     # First booking fills in an empty profile.
     user.name = user.name or body.patient_name
@@ -44,6 +54,8 @@ def create_request(body: RequestIn, user: CurrentUser, db: Db) -> RequestOut:
         if found:
             return found
         raise HTTPException(409, "Could not save this request. Please try again.") from None
+    if refused:
+        push_after_commit(db, user_id, NOT_APPLIED, refused)
     return req
 
 

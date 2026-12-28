@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from .config import get_settings
-from .routers import admin, auth, me, packages, requests
+from .routers import admin, auth, banner, me, offers, packages, requests
 from .security import Db
 
 settings = get_settings()
@@ -21,7 +21,7 @@ if settings.env == "development":
     # Only for previewing the mobile app in a browser. Real apps and the dashboard need no CORS.
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:8081"], allow_methods=["*"],
                        allow_headers=["*"])
-for r in (auth, me, packages, requests, admin):
+for r in (auth, banner, me, offers, packages, requests, admin):
     app.include_router(r.router)
 
 

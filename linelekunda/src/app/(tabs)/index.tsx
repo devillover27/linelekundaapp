@@ -1,35 +1,32 @@
 import { useQuery } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { api } from '@/api/client';
-import { SearchBox } from '@/components/search-box';
+import { HomeBanner } from '@/components/home-banner';
 import { Badge, Button, Card, Icon, IconTile, Text, type IconName } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { colors, radius } from '@/theme';
+import { colors } from '@/theme';
 
-const services: { title: string; sub: string; icon: IconName; color: string; bg: string; href: Href; words: string }[] = [
-  { title: 'Book Doctor', sub: 'Consult now', icon: 'stethoscope', color: colors.primary, bg: colors.sky, href: '/book-doctor', words: 'doctor consult fever cold flu cough pain headache stomach skin symptoms clinic' },
-  { title: 'Ambulance', sub: 'Fast dispatch', icon: 'ambulance', color: colors.danger, bg: colors.dangerBg, href: '/emergency', words: 'ambulance emergency accident cardiac heart chest burn injury pregnancy' },
-  { title: 'Physiotherapy', sub: 'Care at home', icon: 'walk', color: colors.green, bg: colors.greenBg, href: { pathname: '/home-care', params: { kind: 'PHYSIO' } }, words: 'physiotherapy physio back knee joint pain recovery home' },
-  { title: 'Lab Tests', sub: 'Home pickup', icon: 'test-tube', color: colors.warning, bg: colors.warningBg, href: { pathname: '/home-care', params: { kind: 'LAB' } }, words: 'lab test blood sugar thyroid sample pickup report' },
+const services: { title: string; sub: string; icon: IconName; color: string; bg: string; href: Href }[] = [
+  { title: 'Book Doctor', sub: 'Consult now', icon: 'stethoscope', color: colors.primary, bg: colors.sky, href: '/book-doctor' },
+  { title: 'Ambulance', sub: 'Fast dispatch', icon: 'ambulance', color: colors.danger, bg: colors.dangerBg, href: '/emergency' },
+  { title: 'Physiotherapy', sub: 'Care at home', icon: 'walk', color: colors.green, bg: colors.greenBg, href: '/physiotherapy' },
+  { title: 'Lab Tests', sub: 'Home pickup', icon: 'test-tube', color: colors.warning, bg: colors.warningBg, href: '/lab-tests' },
 ];
 
 export default function Home() {
   const { top } = useSafeAreaInsets();
   const { user } = useAuth();
-  const [q, setQ] = useState('');
+  const banner = useQuery({ queryKey: ['banner'], queryFn: api.banner, refetchInterval: 60_000 });
   const packages = useQuery({ queryKey: ['packages'], queryFn: api.packages });
   const news = useQuery({ queryKey: ['notifications'], queryFn: api.notifications, refetchInterval: 30_000 });
   const unread = news.data?.some((n) => !n.read_at);
   const name = user?.name.split(' ')[0];
 
-  const term = q.trim().toLowerCase();
-  const foundServices = services.filter((s) => `${s.title} ${s.words}`.toLowerCase().includes(term));
-  const foundPackages = (packages.data ?? []).filter((p) => `${p.title} ${p.description}`.toLowerCase().includes(term));
+  const topPackages = (packages.data ?? []).slice(0, 2);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -53,24 +50,11 @@ export default function Home() {
           </Pressable>
         </View>
 
-        <SearchBox value={q} onChange={setQ} placeholder="Search doctors, symptoms, packages" />
+        {banner.data?.active ? <HomeBanner banner={banner.data} /> : null}
 
-        {term ? null : (
-          <View style={{ backgroundColor: colors.navy, borderRadius: radius.card, padding: 18, gap: 10 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <View style={{ backgroundColor: colors.action, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 }}>
-                <Text v="label" color={colors.white} style={{ fontSize: 10.5, lineHeight: 14 }}>LINELEKUNDA CARE</Text>
-              </View>
-              <Text v="small" color="#93C5FD">24/7 Support</Text>
-            </View>
-            <Text v="heading" color={colors.white}>Direct Clinic & Home Care</Text>
-            <Text color="#CBD5E1">Request a doctor visit, lab pickup or ambulance. Our care team confirms and assigns your visit directly.</Text>
-          </View>
-        )}
-
-        {foundServices.length ? <Text v="heading">Quick Services</Text> : null}
+        <Text v="heading">Quick Services</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-          {foundServices.map((s) => (
+          {services.map((s) => (
             <Pressable key={s.title} accessibilityRole="button" accessibilityLabel={`${s.title}, ${s.sub}`} onPress={() => router.push(s.href)} style={{ flexBasis: '46%', flexGrow: 1 }}>
               <Card style={{ gap: 12 }}>
                 <IconTile name={s.icon} color={s.color} bg={s.bg} />
@@ -83,7 +67,7 @@ export default function Home() {
           ))}
         </View>
 
-        {foundPackages.length ? (
+        {topPackages.length ? (
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text v="heading">Health Packages</Text>
             <Pressable accessibilityRole="button" hitSlop={12} onPress={() => router.navigate('/packages')}>
@@ -91,7 +75,7 @@ export default function Home() {
             </Pressable>
           </View>
         ) : null}
-        {foundPackages.slice(0, term ? 20 : 2).map((p) => (
+        {topPackages.map((p) => (
           <Card key={p.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <IconTile name="shield-plus" color={colors.primary} bg={colors.sky} size={44} />
             <View style={{ flex: 1, gap: 4, alignItems: 'flex-start' }}>
@@ -101,9 +85,6 @@ export default function Home() {
             <Button compact title="Book" onPress={() => router.push({ pathname: '/request-checkup', params: { id: p.id } })} />
           </Card>
         ))}
-        {term && !foundServices.length && !foundPackages.length ? (
-          <Text color={colors.muted} style={{ textAlign: 'center', padding: 24 }}>Nothing found for “{q.trim()}”. You can still book a doctor and describe it.</Text>
-        ) : null}
       </ScrollView>
     </View>
   );

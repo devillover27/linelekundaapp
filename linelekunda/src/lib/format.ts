@@ -16,3 +16,7 @@ export function placeOf(r: Pick<ServiceRequest, 'kind' | 'address'>): string {
   if (r.kind === 'AMBULANCE') return r.address;
   return 'Linelekunda Speciality Clinic';
 }
+
+/** The date and time picked on the phone's own calendar and clock, taken as India time. */
+export const pickedToIst = (d: Date) =>
+  new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()) - 330 * 60_000).toISOString();

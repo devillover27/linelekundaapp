@@ -93,7 +93,7 @@ export function Button(props: {
   );
 }
 
-const fieldBox: ViewStyle = {
+export const fieldBox: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
   gap: 10,

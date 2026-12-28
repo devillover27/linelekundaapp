@@ -71,7 +71,7 @@ export default function Emergency() {
     <FormScreen navy pill="24/7 DISPATCH" icon="ambulance" title="Emergency Ambulance" subtitle="Instant priority medical dispatch">
       {submit.data?.request ? (
         <>
-          <RequestSent code={submit.data.request.code} text="Our dispatch team has your request. An ambulance is NOT on the way until the status says “On the way”." />
+          <RequestSent request={submit.data.request} text="Our dispatch team has your request. An ambulance is NOT on the way until the status says “On the way”." />
           <CallButton />
         </>
       ) : (

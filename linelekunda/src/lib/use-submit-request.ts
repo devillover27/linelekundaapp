@@ -31,7 +31,7 @@ export function useSubmitRequest(title: string) {
     onSuccess: (_, input) => {
       fillProfile(input.patient_name, input.phone);
       last.current = null;
-      void qc.invalidateQueries({ queryKey: ['requests'] });
+      for (const key of ['requests', 'coupons', 'notifications']) void qc.invalidateQueries({ queryKey: [key] });
     },
   });
 }

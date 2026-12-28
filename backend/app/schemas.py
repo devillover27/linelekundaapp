@@ -4,13 +4,17 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from .models import Kind, Role, Status
+from .models import DiscountType, Kind, Role, Status
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)]
 Phone = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^\+?[0-9][0-9 \-]{7,17}$")]
 OptPhone = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^(\+?[0-9][0-9 \-]{7,17})?$")]
 Long = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
 Short = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
+
+
+CouponCode = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, max_length=40)]
+CouponKind = Literal[Kind.DOCTOR, Kind.PACKAGE, Kind.PHYSIO, Kind.LAB]
 
 
 class Out(BaseModel):
@@ -87,6 +91,25 @@ class PackageOut(Out):
     active: bool
 
 
+class BannerIn(BaseModel):
+    """The defaults are shown until an admin saves something else."""
+    tag: Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)] = "LINELEKUNDA CARE"
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)] = "24/7 Support"
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=80)] = (
+        "Direct Clinic & Home Care")
+    body: Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)] = (
+        "Request a doctor visit, lab pickup or ambulance. Our care team confirms and assigns your visit directly.")
+    active: bool = True
+
+
+class BannerOut(Out):
+    tag: str
+    note: str
+    title: str
+    body: str
+    active: bool
+
+
 class RequestIn(BaseModel):
     client_id: uuid.UUID | None = None
     kind: Kind
@@ -98,8 +121,11 @@ class RequestIn(BaseModel):
     address: Long = ""
     latitude: Annotated[float, Field(ge=-90, le=90)] | None = None
     longitude: Annotated[float, Field(ge=-180, le=180)] | None = None
+    # A past time is accepted, because a booking made offline can arrive late.
+    preferred_at: AwareDatetime | None = None
     visit_window: Annotated[str, StringConstraints(max_length=80)] = ""
     package_id: uuid.UUID | None = None
+    coupon_code: CouponCode = ""
 
     @model_validator(mode="after")
     def needs(self):
@@ -128,13 +154,96 @@ class RequestOut(Out):
     address: str
     latitude: float | None
     longitude: float | None
+    preferred_at: datetime | None
     visit_window: str
     instructions: str
     assignee: str
     doctor_id: uuid.UUID | None
     ambulance_id: uuid.UUID | None
+    coupon_code: str
+    discount: str
     scheduled_at: datetime | None
     created_at: datetime
+
+
+class CouponCheckIn(BaseModel):
+    code: Annotated[CouponCode, Field(min_length=1)]
+    kind: Kind
+
+
+class CouponCheck(Out):
+    code: str
+    description: str
+    discount: str
+
+
+class CouponIn(BaseModel):
+    code: Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[A-Za-z0-9-]{3,20}$")]
+    description: Short = ""
+    discount_type: DiscountType
+    value: Annotated[int, Field(ge=1, le=100_000)]
+    max_discount: Annotated[int, Field(ge=1, le=100_000)] | None = None
+    kinds: Annotated[list[CouponKind], Field(min_length=1, max_length=4)]
+    starts_at: AwareDatetime | None = None
+    ends_at: AwareDatetime | None = None
+    max_uses: Annotated[int, Field(ge=1, le=1_000_000)] | None = None
+    per_user_limit: Annotated[int, Field(ge=1, le=1000)] = 1
+    active: bool = True
+
+    @model_validator(mode="after")
+    def sensible(self):
+        if self.discount_type == DiscountType.PERCENT and self.value > 100:
+            raise ValueError("A percentage cannot be more than 100")
+        if self.discount_type == DiscountType.FLAT:
+            self.max_discount = None
+        if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:
+            raise ValueError("The end date must be after the start date")
+        return self
+
+
+class CouponOut(Out):
+    id: uuid.UUID
+    code: str
+    description: str
+    discount: str
+    discount_type: DiscountType
+    value: int
+    max_discount: int | None
+    kinds: list[Kind]
+    starts_at: datetime | None
+    ends_at: datetime | None
+    max_uses: int | None
+    per_user_limit: int
+    active: bool
+    used: int = 0
+
+
+class MyCoupon(CouponCheck):
+    ends_at: datetime | None
+    state: Literal["READY", "USED", "EXPIRED"] = "READY"
+
+
+class ReferralIn(BaseModel):
+    code: Annotated[CouponCode, Field(min_length=1)]
+
+
+class MyReferral(BaseModel):
+    code: str
+    bonus_referrer: int
+    bonus_friend: int
+    joined: int
+    rewarded: int
+    can_enter_code: bool
+
+
+class ReferralOut(BaseModel):
+    id: uuid.UUID
+    friend_name: str
+    friend_phone: str
+    referrer_name: str
+    referrer_phone: str
+    joined_at: datetime
+    rewarded_at: datetime | None
 
 
 class RequestPage(BaseModel):

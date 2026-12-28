@@ -19,6 +19,12 @@ class Settings(BaseSettings):
     access_ttl_minutes: int = 15
     refresh_ttl_days: int = 30
 
+    # Refer & Earn, in rupees. Changes apply to new bonuses only.
+    referral_bonus_referrer: int = 100
+    referral_bonus_friend: int = 50
+    referral_coupon_days: int = 90
+    referral_window_days: int = 7
+
     @property
     def is_production(self) -> bool:
         return self.env == "production"

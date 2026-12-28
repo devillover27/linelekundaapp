@@ -48,7 +48,7 @@ function Screens() {
   useEffect(() => {
     if (!signedIn) return;
     const flush = async () => {
-      if ((await outbox.flush()) > 0) void qc.invalidateQueries({ queryKey: ['requests'] });
+      if ((await outbox.flush()) > 0) for (const key of ['requests', 'coupons', 'notifications']) void qc.invalidateQueries({ queryKey: [key] });
     };
     void flush();
     const net = NetInfo.addEventListener((s) => s.isConnected && void flush());
@@ -71,10 +71,13 @@ function Screens() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="book-doctor" />
         <Stack.Screen name="emergency" />
-        <Stack.Screen name="home-care" />
+        <Stack.Screen name="physiotherapy" />
+        <Stack.Screen name="lab-tests" />
         <Stack.Screen name="request-checkup" />
         <Stack.Screen name="notifications" />
         <Stack.Screen name="edit-profile" />
+        <Stack.Screen name="coupons" />
+        <Stack.Screen name="refer" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" />

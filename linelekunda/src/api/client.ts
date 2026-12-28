@@ -9,6 +9,10 @@ export type UserPatch = S['UserPatch'];
 export type ServiceRequest = S['RequestOut'];
 export type RequestInput = S['RequestIn'];
 export type HealthPackage = S['PackageOut'];
+export type Banner = S['BannerOut'];
+export type CouponCheck = S['CouponCheck'];
+export type MyCoupon = S['MyCoupon'];
+export type MyReferral = S['MyReferral'];
 export type AppNotification = S['NotificationOut'];
 
 /** The server answered and said no. */
@@ -122,10 +126,15 @@ export const api = {
     await tokenStore.clear();
   },
   updateMe: (body: UserPatch) => call<User>('PATCH', '/api/me', body),
+  banner: () => call<Banner>('GET', '/api/banner'),
   packages: () => call<HealthPackage[]>('GET', '/api/packages'),
   requests: () => call<ServiceRequest[]>('GET', '/api/requests'),
   createRequest: (body: RequestInput) => call<ServiceRequest>('POST', '/api/requests', body),
   cancelRequest: (id: string) => call<ServiceRequest>('POST', `/api/requests/${id}/cancel`),
+  checkCoupon: (code: string, kind: RequestInput['kind']) => call<CouponCheck>('POST', '/api/coupons/check', { code, kind }),
+  coupons: () => call<MyCoupon[]>('GET', '/api/me/coupons'),
+  referral: () => call<MyReferral>('GET', '/api/me/referral'),
+  enterReferral: (code: string) => call<CouponCheck>('POST', '/api/me/referral', { code }),
   notifications: () => call<AppNotification[]>('GET', '/api/me/notifications'),
   markRead: () => call<void>('POST', '/api/me/notifications/read'),
   savePushToken: (token: string) => call<void>('PUT', '/api/me/push-token', { token }),

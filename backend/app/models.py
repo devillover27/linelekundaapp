@@ -1,8 +1,9 @@
 import enum
+import secrets
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, Enum, Float, ForeignKey, Index, String, Text, text
+from sqlalchemy import ARRAY, DateTime, Enum, Float, ForeignKey, Index, String, Text, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -21,6 +22,11 @@ def str_enum(e: type[enum.Enum]) -> Enum:
 
 
 TS = DateTime(timezone=True)
+CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # without 0, O, 1, I and L, which look alike
+
+
+def random_code() -> str:
+    return "".join(secrets.choice(CODE_LETTERS) for _ in range(8))
 
 
 class Role(str, enum.Enum):
@@ -44,6 +50,11 @@ class Status(str, enum.Enum):
     CANCELLED = "CANCELLED"
 
 
+class DiscountType(str, enum.Enum):
+    PERCENT = "PERCENT"
+    FLAT = "FLAT"
+
+
 class User(Base):
     __tablename__ = "users"
     id: Mapped[uuid.UUID] = pk()
@@ -59,6 +70,12 @@ class User(Base):
     address: Mapped[str] = mapped_column(Text, default="")
     emergency_name: Mapped[str] = mapped_column(String(120), default="")
     emergency_phone: Mapped[str] = mapped_column(String(20), default="")
+    # The database default gives codes to patients who joined before this existed.
+    referral_code: Mapped[str] = mapped_column(
+        String(12), unique=True, default=random_code,
+        server_default=text("upper(substr(md5(random()::text), 1, 10))"))
+    referred_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    referral_rewarded_at: Mapped[datetime | None] = mapped_column(TS)
     created_at: Mapped[datetime] = mapped_column(TS, default=now)
 
 
@@ -107,6 +124,42 @@ class HealthPackage(Base):
     active: Mapped[bool] = mapped_column(default=True)
 
 
+class Coupon(Base):
+    __tablename__ = "coupons"
+    id: Mapped[uuid.UUID] = pk()
+    code: Mapped[str] = mapped_column(String(20), unique=True)
+    description: Mapped[str] = mapped_column(String(200), default="")
+    discount_type: Mapped[DiscountType] = mapped_column(str_enum(DiscountType))
+    value: Mapped[int]
+    max_discount: Mapped[int | None]
+    kinds: Mapped[list[str]] = mapped_column(ARRAY(String(20)))
+    starts_at: Mapped[datetime | None] = mapped_column(TS)
+    ends_at: Mapped[datetime | None] = mapped_column(TS)
+    max_uses: Mapped[int | None]
+    per_user_limit: Mapped[int] = mapped_column(default=1)
+    # Set for a bonus that only one patient may use. Empty for coupons made in the dashboard.
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    active: Mapped[bool] = mapped_column(default=True)
+    created_at: Mapped[datetime] = mapped_column(TS, default=now)
+
+    @property
+    def discount(self) -> str:
+        if self.discount_type == DiscountType.FLAT:
+            return f"₹{self.value} off"
+        return f"{self.value}% off" + (f", up to ₹{self.max_discount}" if self.max_discount else "")
+
+
+class Banner(Base):
+    """The card at the top of the app's home page. There is only one, with id 1."""
+    __tablename__ = "banners"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    tag: Mapped[str] = mapped_column(String(40))
+    note: Mapped[str] = mapped_column(String(40))
+    title: Mapped[str] = mapped_column(String(80))
+    body: Mapped[str] = mapped_column(String(300))
+    active: Mapped[bool]
+
+
 class ServiceRequest(Base):
     __tablename__ = "service_requests"
     id: Mapped[uuid.UUID] = pk()
@@ -125,12 +178,18 @@ class ServiceRequest(Base):
     address: Mapped[str] = mapped_column(Text, default="")
     latitude: Mapped[float | None] = mapped_column(Float)
     longitude: Mapped[float | None] = mapped_column(Float)
+    # What the patient asked for. scheduled_at is what staff confirmed. Old bookings only have visit_window.
+    preferred_at: Mapped[datetime | None] = mapped_column(TS)
     visit_window: Mapped[str] = mapped_column(String(80), default="")
     instructions: Mapped[str] = mapped_column(Text, default="")
     assignee: Mapped[str] = mapped_column(String(160), default="")
     package_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("health_packages.id", ondelete="SET NULL"))
     doctor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("doctors.id"))
     ambulance_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("ambulances.id"))
+    coupon_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("coupons.id", ondelete="SET NULL"), index=True)
+    # Copied from the coupon, so editing it later never changes a discount already promised.
+    coupon_code: Mapped[str] = mapped_column(String(20), default="", server_default="")
+    discount: Mapped[str] = mapped_column(String(80), default="", server_default="")
     scheduled_at: Mapped[datetime | None] = mapped_column(TS)
     created_at: Mapped[datetime] = mapped_column(TS, default=now, index=True)
     updated_at: Mapped[datetime] = mapped_column(TS, default=now, onupdate=now)

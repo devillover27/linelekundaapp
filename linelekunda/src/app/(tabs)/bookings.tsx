@@ -34,10 +34,10 @@ function BookingCard({ r }: { r: ServiceRequest }) {
   const cancel = useMutation({
     networkMode: 'always',
     mutationFn: () => api.cancelRequest(r.id),
-    onSettled: () => qc.invalidateQueries({ queryKey: ['requests'] }),
+    onSettled: () => Promise.all([qc.invalidateQueries({ queryKey: ['requests'] }), qc.invalidateQueries({ queryKey: ['coupons'] })]),
   });
   const s = status[r.status];
-  const when = r.scheduled_at ? formatIst(r.scheduled_at) : r.kind === 'AMBULANCE' ? `Requested ${formatIst(r.created_at)}` : r.visit_window || 'Time not set yet';
+  const when = r.scheduled_at ? formatIst(r.scheduled_at) : r.kind === 'AMBULANCE' ? `Requested ${formatIst(r.created_at)}` : r.preferred_at ? `You asked for ${formatIst(r.preferred_at)}` : r.visit_window || 'Time not set yet';
   return (
     <Card style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
@@ -59,6 +59,7 @@ function BookingCard({ r }: { r: ServiceRequest }) {
           <Text v="label" color={s.color}>{s.approval}</Text>
         </View>
       </View>
+      {r.discount ? <Text v="label" color={colors.success}>{`Coupon ${r.coupon_code}: ${r.discount}`}</Text> : null}
       {cancel.error ? <Notice text={cancel.error.message} /> : null}
       {r.status === 'PENDING' || r.status === 'CONFIRMED' ? (
         asking ? (
