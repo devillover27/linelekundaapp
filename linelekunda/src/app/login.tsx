@@ -5,33 +5,34 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { api } from '@/api/client';
 import { Button, Card, Field, Notice, Text } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { sendCode } from '@/lib/phone-login';
+import { toE164 } from '@/lib/validate';
 import { colors } from '@/theme';
 
 export default function Login() {
   const { top, bottom } = useSafeAreaInsets();
   const { signIn } = useAuth();
-  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
-  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [sent, setSent] = useState<{ to: string; confirm: (code: string) => Promise<string> } | null>(null);
+  const number = toE164(phone);
 
+  // Gets a token when the phone read the SMS by itself, otherwise the typed code is swapped for one.
+  const verify = useMutation({
+    networkMode: 'always',
+    mutationFn: async (token?: string) => signIn(token ?? (await sent!.confirm(code))),
+  });
   const ask = useMutation({
     networkMode: 'always',
-    mutationFn: async () => {
-      const address = email.trim().toLowerCase();
-      await api.requestOtp(address);
-      return address;
-    },
-    onSuccess: (address) => {
+    mutationFn: async (to: string) => ({ to, confirm: await sendCode(to, (token) => verify.mutate(token)) }),
+    onSuccess: (s) => {
       setCode('');
-      setSentTo(address);
+      setSent(s);
     },
   });
-  const verify = useMutation({ networkMode: 'always', mutationFn: () => signIn(sentTo!, code) });
   const error = (verify.error ?? ask.error)?.message;
-  const emailOk = /^\S+@\S+\.\S+$/.test(email.trim());
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, backgroundColor: colors.background }}>
@@ -47,10 +48,10 @@ export default function Login() {
           <Text color={colors.muted}>Doctors, home care and ambulance</Text>
         </View>
         <Card style={{ gap: 16 }}>
-          <Text v="heading">{sentTo ? 'Enter your code' : 'Sign in or create an account'}</Text>
-          {sentTo ? (
+          <Text v="heading">{sent ? 'Enter your code' : 'Sign in or create an account'}</Text>
+          {sent ? (
             <>
-              <Text color={colors.muted}>We sent a 6-digit code to {sentTo}. It works for 5 minutes.</Text>
+              <Text color={colors.muted}>We sent a 6-digit code by SMS to {sent.to}.</Text>
               <Field
                 label="6-digit code"
                 icon="lock-outline"
@@ -63,43 +64,49 @@ export default function Login() {
               />
             </>
           ) : (
-            <Field
-              label="Email address"
-              icon="email-outline"
-              placeholder="you@example.com"
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoComplete="email"
-              autoCorrect={false}
-            />
+            <>
+              <Field
+                label="Phone number"
+                icon="phone-outline"
+                placeholder="98765 43210"
+                value={phone}
+                onChangeText={setPhone}
+                keyboardType="phone-pad"
+                autoComplete="tel"
+                textContentType="telephoneNumber"
+                maxLength={20}
+              />
+              <Text v="small">
+                We will send you a code by SMS. Google receives your number to send it and to prevent misuse. Outside
+                India, start with your country code, like +971.
+              </Text>
+            </>
           )}
           {error ? <Notice text={error} /> : null}
-          {sentTo ? (
+          {sent ? (
             <>
-              <Button title="Sign In" busy={verify.isPending} disabled={code.length !== 6} onPress={() => verify.mutate()} />
+              <Button title="Sign In" busy={verify.isPending} disabled={code.length !== 6} onPress={() => verify.mutate(undefined)} />
               <Button
                 title="Send a new code"
                 kind="secondary"
                 busy={ask.isPending}
                 onPress={() => {
                   verify.reset();
-                  ask.mutate();
+                  ask.mutate(sent.to);
                 }}
               />
               <Button
-                title="Use a different email"
+                title="Use a different number"
                 kind="secondary"
                 onPress={() => {
                   verify.reset();
                   ask.reset();
-                  setSentTo(null);
+                  setSent(null);
                 }}
               />
             </>
           ) : (
-            <Button title="Send Code" busy={ask.isPending} disabled={!emailOk} onPress={() => ask.mutate()} />
+            <Button title="Send Code" busy={ask.isPending} disabled={!number} onPress={() => number && ask.mutate(number)} />
           )}
         </Card>
       </ScrollView>

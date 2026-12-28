@@ -1,17 +1,13 @@
-import hmac
-import secrets
-from datetime import timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Header, HTTPException, Request, Response
-from sqlalchemy import func, select, text
+from fastapi import APIRouter, Cookie, Header, HTTPException, Response
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from .. import jobs
 from ..config import get_settings
-from ..models import OtpCode, RefreshToken, Role, User, now
-from ..schemas import OtpRequest, OtpVerify, RefreshIn, Tokens, UserOut
-from ..security import Db, digest, issue_refresh_token, make_access_token
+from ..models import RefreshToken, Role, User, now
+from ..schemas import FirebaseLogin, RefreshIn, Tokens, UserOut
+from ..security import Db, digest, issue_refresh_token, make_access_token, verify_firebase_token
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 COOKIE = "ll_refresh"
@@ -30,45 +26,48 @@ def reply(db: Session, user: User, response: Response, client: str | None) -> To
                   user=UserOut.model_validate(user))
 
 
-@router.post("/otp/request", status_code=202)
-def request_otp(body: OtpRequest, request: Request, db: Db) -> dict[str, str]:
-    s = get_settings()
-    email, ip = body.email.lower(), request.client.host if request.client else "unknown"
-    # One request at a time per email, so parallel calls cannot slip past the limit.
+@router.post("/firebase")
+def firebase_login(body: FirebaseLogin, response: Response, db: Db, x_client: ClientKind = None) -> Tokens:
+    """Swap a fresh Firebase sign-in for our own session. Patients use their phone, admins a verified email."""
+    claims = verify_firebase_token(body.id_token)
+    provider = claims.get("firebase", {}).get("sign_in_provider")
+    if provider == "phone" and claims.get("phone_number"):
+        user = patient_for(db, claims["sub"], claims["phone_number"])
+    elif provider == "password" and claims.get("email"):
+        user = admin_for(db, claims["email"].lower(), claims.get("email_verified") is True)
+    else:
+        raise HTTPException(403, "This way of signing in is not supported")
+    return reply(db, user, response, x_client)
+
+
+def patient_for(db: Session, uid: str, phone: str) -> User:
+    # One sign-in at a time per person, so parallel first sign-ins cannot collide.
+    db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:u))"), {"u": uid})
+    user = db.scalar(select(User).where(User.firebase_uid == uid))
+    if not user:
+        user = User(firebase_uid=uid, phone=phone)
+        db.add(user)
+        db.flush()
+    return user
+
+
+def admin_for(db: Session, email: str, verified: bool) -> User:
+    # Anyone can register any email with Firebase, so an unverified one proves nothing.
+    if not verified:
+        raise HTTPException(403, "Please verify your email address first")
     db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:e))"), {"e": email})
-    since = now() - timedelta(hours=1)
-    count = select(func.count()).select_from(OtpCode).where(OtpCode.created_at > since)
-    if (db.scalar(count.where(OtpCode.email == email)) >= s.otp_per_email_hour
-            or db.scalar(count.where(OtpCode.ip == ip)) >= s.otp_per_ip_hour):
-        raise HTTPException(429, "Too many codes requested. Please try again in an hour.")
-    code = f"{secrets.randbelow(10**6):06d}"
-    db.add(OtpCode(email=email, ip=ip, code_hash=digest(f"{email}:{code}"),
-                   expires_at=now() + timedelta(minutes=s.otp_ttl_minutes)))
-    db.commit()
-    jobs.send_otp_email.delay(email, code)
-    return {"detail": "Code sent"}
-
-
-@router.post("/otp/verify")
-def verify_otp(body: OtpVerify, response: Response, db: Db, x_client: ClientKind = None) -> Tokens:
-    s, email = get_settings(), body.email.lower()
-    otp = db.scalar(select(OtpCode).where(OtpCode.email == email)
-                    .order_by(OtpCode.created_at.desc()).limit(1).with_for_update())
-    bad = HTTPException(400, "That code is wrong or has expired")
-    if not otp or otp.used_at or otp.expires_at < now() or otp.attempts >= s.otp_max_attempts:
-        raise bad
-    if not hmac.compare_digest(otp.code_hash, digest(f"{email}:{body.code}")):
-        otp.attempts += 1
-        db.commit()
-        raise bad
-    otp.used_at = now()
     user = db.scalar(select(User).where(User.email == email))
+    if email not in get_settings().admin_email_set:
+        if user and user.role == Role.ADMIN:
+            user.role = Role.PATIENT
+            db.commit()
+        raise HTTPException(403, "This email does not have admin access")
     if not user:
         user = User(email=email)
         db.add(user)
-    user.role = Role.ADMIN if email in s.admin_email_set else Role.PATIENT
+    user.role = Role.ADMIN
     db.flush()
-    return reply(db, user, response, x_client)
+    return user
 
 
 @router.post("/refresh")

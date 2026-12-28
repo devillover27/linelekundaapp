@@ -34,11 +34,11 @@ export default function Profile() {
     <TabScreen title="Profile">
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: colors.action, alignItems: 'center', justifyContent: 'center' }}>
-          <Text v="title" color={colors.white}>{(user.name || user.email)[0].toUpperCase()}</Text>
+          <Text v="title" color={colors.white}>{(user.name || user.email || 'P')[0].toUpperCase()}</Text>
         </View>
         <View style={{ flex: 1 }}>
           <Text v="heading">{user.name || 'Add your name'}</Text>
-          <Text v="small">{user.email}</Text>
+          {user.email ? <Text v="small">{user.email}</Text> : null}
           {user.phone ? <Text v="small">{user.phone}</Text> : null}
         </View>
       </Card>

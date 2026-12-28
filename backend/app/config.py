@@ -12,18 +12,10 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:56379/0"
     secret_key: str = "dev-only-secret-change-me-dev-only-secret"
     admin_emails: str = ""
+    firebase_project_id: str = "linelekunda-app"
     jobs_inline: bool = True
-    smtp_host: str = ""
-    smtp_port: int = 587
-    smtp_user: str = ""
-    smtp_password: str = ""
-    smtp_from: str = "Linelekunda <no-reply@example.com>"
     sentry_dsn: str = ""
 
-    otp_ttl_minutes: int = 5
-    otp_max_attempts: int = 5
-    otp_per_email_hour: int = 5
-    otp_per_ip_hour: int = 30
     access_ttl_minutes: int = 15
     refresh_ttl_days: int = 30
 
@@ -40,8 +32,6 @@ class Settings(BaseSettings):
         if self.is_production:
             if self.secret_key.startswith("dev-only") or len(self.secret_key) < 32:
                 raise ValueError("Set a strong SECRET_KEY in production")
-            if not self.smtp_host:
-                raise ValueError("Set SMTP_HOST in production, or nobody can receive a login code")
         return self
 
 

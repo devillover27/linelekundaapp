@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, EmailStr, Field, StringConstraints, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from .models import Kind, Role, Status
 
@@ -17,13 +17,8 @@ class Out(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class OtpRequest(BaseModel):
-    email: EmailStr
-
-
-class OtpVerify(BaseModel):
-    email: EmailStr
-    code: Annotated[str, StringConstraints(pattern=r"^\d{6}$")]
+class FirebaseLogin(BaseModel):
+    id_token: Annotated[str, StringConstraints(min_length=1, max_length=8192)]
 
 
 class RefreshIn(BaseModel):
@@ -32,7 +27,7 @@ class RefreshIn(BaseModel):
 
 class UserOut(Out):
     id: uuid.UUID
-    email: str
+    email: str | None
     role: Role
     name: str
     phone: str

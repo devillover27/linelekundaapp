@@ -9,11 +9,7 @@ x-backend: &backend
     JOBS_INLINE: "false"
     SECRET_KEY: ${SECRET_KEY:?}
     ADMIN_EMAILS: ${ADMIN_EMAILS:?}
-    SMTP_HOST: ${SMTP_HOST:?}
-    SMTP_PORT: ${SMTP_PORT:-587}
-    SMTP_USER: ${SMTP_USER:-}
-    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-    SMTP_FROM: ${SMTP_FROM:?}
+    FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-linelekunda-app}
     SENTRY_DSN: ${SENTRY_DSN:-}
 services:
   postgres:
@@ -38,7 +34,11 @@ services:
     command: celery -A app.jobs:celery worker --loglevel=info --concurrency=2
     depends_on: { redis: { condition: service_started } }
   web:
-    build: ../web
+    build:
+      context: ../web
+      args:
+        NEXT_PUBLIC_FIREBASE_API_KEY: ${FIREBASE_WEB_API_KEY:?}
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-linelekunda-app}
     restart: unless-stopped
   nginx:
     image: nginx:1.27-alpine

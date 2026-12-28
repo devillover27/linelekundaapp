@@ -52,7 +52,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           ))}
         </nav>
         <div className="mt-3 flex items-center gap-3 border-t border-white/10 pt-3 lg:mt-auto">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-action text-sm font-bold">{(user.name || user.email)[0].toUpperCase()}</span>
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-action text-sm font-bold">{(user.name || user.email || "A")[0].toUpperCase()}</span>
           <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{user.name || "Admin"}</p><p className="truncate text-xs text-slate-300">{user.email}</p></div>
           <button aria-label="Sign out" className="rounded-lg p-2 hover:bg-white/10" onClick={async () => { await logout().catch(() => {}); qc.clear(); router.replace("/login"); }}><LogOut size={17} /></button>
         </div>

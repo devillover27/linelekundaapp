@@ -20,7 +20,7 @@ export default function Patients() {
             <tbody>
               {data?.map((u) => (
                 <tr key={u.id} className="border-t border-line align-top">
-                  <td className="px-4 py-3"><b className="font-semibold">{u.name || "No name yet"}</b><br /><span className="text-xs text-muted">{u.email}</span></td>
+                  <td className="px-4 py-3"><b className="font-semibold">{u.name || "No name yet"}</b><br /><span className="text-xs text-muted">{u.email ?? ""}</span></td>
                   {[u.phone, u.blood_group, [u.age != null ? `${u.age} yrs` : "", u.gender].filter(Boolean).join(" · "), u.address, [u.emergency_name, u.emergency_phone].filter(Boolean).join(" · ")].map((v, i) => <td key={i} className="max-w-64 px-4 py-3">{v || "–"}</td>)}
                 </tr>
               ))}

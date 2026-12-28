@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "480913049333",
+    "project_id": "linelekunda-app",
+    "storage_bucket": "linelekunda-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:480913049333:android:39e7931e25b10c2f9027bc",
+        "android_client_info": {
+          "package_name": "com.linelekunda.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAsxPDneRIv2_J9fSGyc3EpZGwd3y0JkdM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

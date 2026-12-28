@@ -5,58 +5,14 @@
   "version": "1.0.0"
  },
  "paths": {
-  "/api/auth/otp/request": {
+  "/api/auth/firebase": {
    "post": {
     "tags": [
      "auth"
     ],
-    "summary": "Request Otp",
-    "operationId": "request_otp",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/OtpRequest"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "202": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "additionalProperties": {
-          "type": "string"
-         },
-         "type": "object",
-         "title": "Response Request Otp"
-        }
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/api/auth/otp/verify": {
-   "post": {
-    "tags": [
-     "auth"
-    ],
-    "summary": "Verify Otp",
-    "operationId": "verify_otp",
+    "summary": "Firebase Login",
+    "description": "Swap a fresh Firebase sign-in for our own session. Patients use their phone, admins a verified email.",
+    "operationId": "firebase_login",
     "parameters": [
      {
       "name": "X-Client",
@@ -80,7 +36,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/OtpVerify"
+        "$ref": "#/components/schemas/FirebaseLogin"
        }
       }
      }
@@ -1717,6 +1673,21 @@
     ],
     "title": "DoctorOut"
    },
+   "FirebaseLogin": {
+    "properties": {
+     "id_token": {
+      "type": "string",
+      "maxLength": 8192,
+      "minLength": 1,
+      "title": "Id Token"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id_token"
+    ],
+    "title": "FirebaseLogin"
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -1783,40 +1754,6 @@
      "created_at"
     ],
     "title": "NotificationOut"
-   },
-   "OtpRequest": {
-    "properties": {
-     "email": {
-      "type": "string",
-      "format": "email",
-      "title": "Email"
-     }
-    },
-    "type": "object",
-    "required": [
-     "email"
-    ],
-    "title": "OtpRequest"
-   },
-   "OtpVerify": {
-    "properties": {
-     "email": {
-      "type": "string",
-      "format": "email",
-      "title": "Email"
-     },
-     "code": {
-      "type": "string",
-      "pattern": "^\\d{6}$",
-      "title": "Code"
-     }
-    },
-    "type": "object",
-    "required": [
-     "email",
-     "code"
-    ],
-    "title": "OtpVerify"
    },
    "PackageIn": {
     "properties": {
@@ -2345,7 +2282,14 @@
       "title": "Id"
      },
      "email": {
-      "type": "string",
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
       "title": "Email"
      },
      "role": {

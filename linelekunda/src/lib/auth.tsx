@@ -4,6 +4,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useState, type Rea
 import { api, refreshSession, setSignedOutHandler, type User } from '@/api/client';
 
 import { outbox } from './outbox';
+import { endFirebaseSession } from './phone-login';
 import { registerPush, unregisterPush } from './push';
 import { readJson, tokenStore, writeJson } from './storage';
 
@@ -14,7 +15,7 @@ type Auth = {
   setUser: (u: User) => void;
   /** The first booking fills an empty profile. The server does the same when the booking arrives. */
   fillProfile: (name: string, phone: string) => void;
-  signIn: (email: string, code: string) => Promise<void>;
+  signIn: (idToken: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
 const Ctx = createContext<Auth | null>(null);
@@ -70,8 +71,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (user && (!user.name || !user.phone))
           setUser({ ...user, name: user.name || name, phone: user.phone || phone });
       },
-      signIn: async (email, code) => {
-        const u = await api.verifyOtp(email, code);
+      signIn: async (idToken) => {
+        const u = await api.firebaseLogin(idToken);
+        void endFirebaseSession().catch(() => {});
         qc.clear();
         setUser(u);
         void registerPush();

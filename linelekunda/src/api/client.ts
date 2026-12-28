@@ -110,9 +110,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 }
 
 export const api = {
-  requestOtp: (email: string) => send<unknown>('POST', '/api/auth/otp/request', { email }),
-  verifyOtp: async (email: string, code: string) =>
-    keep(await send<S['Tokens']>('POST', '/api/auth/otp/verify', { email, code })),
+  firebaseLogin: async (id_token: string) => keep(await send<S['Tokens']>('POST', '/api/auth/firebase', { id_token })),
   logout: async () => {
     const refresh_token = await tokenStore.get();
     accessToken = null;

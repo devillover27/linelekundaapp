@@ -73,9 +73,7 @@ export async function call<T>(method: string, path: string, body?: unknown): Pro
 }
 export const get = <T,>(path: string) => call<T>("GET", path);
 
-export const requestOtp = (email: string) => send<unknown>("POST", "/api/auth/otp/request", { email });
-export const verifyOtp = (email: string, code: string) =>
-  send<S["Tokens"]>("POST", "/api/auth/otp/verify", { email, code }).then(keep);
+export const firebaseLogin = (id_token: string) => send<S["Tokens"]>("POST", "/api/auth/firebase", { id_token }).then(keep);
 export async function logout() {
   await send("POST", "/api/auth/logout", {});
   token = null;

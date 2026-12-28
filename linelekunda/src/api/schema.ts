@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/api/auth/otp/request": {
+    "/api/auth/firebase": {
         parameters: {
             query?: never;
             header?: never;
@@ -13,25 +13,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Request Otp */
-        post: operations["request_otp"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/otp/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Verify Otp */
-        post: operations["verify_otp"];
+        /**
+         * Firebase Login
+         * @description Swap a fresh Firebase sign-in for our own session. Patients use their phone, admins a verified email.
+         */
+        post: operations["firebase_login"];
         delete?: never;
         options?: never;
         head?: never;
@@ -557,6 +543,11 @@ export interface components {
              */
             available?: boolean;
         };
+        /** FirebaseLogin */
+        FirebaseLogin: {
+            /** Id Token */
+            id_token: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -585,24 +576,6 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
-        };
-        /** OtpRequest */
-        OtpRequest: {
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
-        };
-        /** OtpVerify */
-        OtpVerify: {
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
-            /** Code */
-            code: string;
         };
         /** PackageIn */
         PackageIn: {
@@ -814,7 +787,7 @@ export interface components {
              */
             id: string;
             /** Email */
-            email: string;
+            email: string | null;
             role: components["schemas"]["Role"];
             /** Name */
             name: string;
@@ -874,42 +847,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    request_otp: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OtpRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: string;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    verify_otp: {
+    firebase_login: {
         parameters: {
             query?: never;
             header?: {
@@ -920,7 +858,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["OtpVerify"];
+                "application/json": components["schemas"]["FirebaseLogin"];
             };
         };
         responses: {

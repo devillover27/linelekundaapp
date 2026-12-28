@@ -14,11 +14,28 @@ Use four terminals, each starting in this folder.
    `cd backend`, then `.venv\Scripts\alembic upgrade head`, `.venv\Scripts\python -m app.seed` (demo data),
    `.venv\Scripts\python -m uvicorn app.main:app --host 0.0.0.0 --port 8100`
 3. Dashboard: `cd web`, then `npm run dev`, open http://localhost:3000
-4. App: `cd linelekunda`, then `npx expo start`
+4. App: `cd linelekunda`, then `npx expo start`. Sign-in needs a development build, not Expo Go (see below).
 
-Login codes are printed in the API terminal until SMTP is set in `backend/.env`.
-Dashboard access goes to the emails in `ADMIN_EMAILS` in the same file.
+Dashboard access goes to the emails in `ADMIN_EMAILS` in `backend/.env`.
 Use `--host 0.0.0.0` only on a Wi-Fi network you trust; it lets your phone reach the API.
+
+## Sign-in (Firebase, project `linelekunda-app`)
+Patients sign in with their phone number and an SMS code, admins with email and password.
+In the [Firebase console](https://console.firebase.google.com/project/linelekunda-app/overview):
+
+1. Authentication > Sign-in method: turn on **Phone** and **Email/Password**. SMS needs the paid Blaze plan.
+   In Authentication > Settings > SMS region policy, allow only the countries you serve, to avoid fraud charges.
+2. Authentication > Users > Add user: add each admin **before** putting the email in `ADMIN_EMAILS`. Otherwise a
+   stranger could register that email first. Admins must open the link they get by email on their first sign-in.
+3. Project settings > Your apps:
+   - Web app: copy `apiKey` into `web/.env.local` (see `web/.env.example`).
+   - Android app `com.linelekunda.app`: add the SHA-1 and SHA-256 shown by `npx eas-cli@latest credentials -p android`
+     (and those from Play Console once the app is on Google Play), then save `google-services.json` in `linelekunda/`.
+   - iPhone app `com.linelekunda.app`, only if you build for iPhone: save `GoogleService-Info.plist` in `linelekunda/`.
+4. Commit those two files (they hold no secrets), because the cloud build only sees files known to git.
+5. Development build for your phone: `cd linelekunda`, `npx eas-cli@latest build -p android --profile development`
+
+For testing without real SMS, add a test number and code under Sign-in method > Phone.
 
 ## Tests
 `cd backend`, then `.venv\Scripts\python -m pytest -q`. After changing the API, export `openapi.json` and run

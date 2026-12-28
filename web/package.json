@@ -12,6 +12,7 @@
   "dependencies": {
     "@tanstack/react-query": "^5.108.10",
     "clsx": "^2.1.1",
+    "firebase": "^13.5.1",
     "lucide-react": "^1.96.0",
     "next": "15.5.31",
     "openapi-typescript": "^7.13.0",

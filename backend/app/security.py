@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import secrets
+import time
 import uuid
 from datetime import timedelta
 from typing import Annotated
@@ -15,11 +16,31 @@ from .db import get_db
 from .models import RefreshToken, Role, User, now
 
 bearer = HTTPBearer(auto_error=False)
+# Google's public keys for Firebase sign-ins. Cached, and fetched again when Google changes them.
+firebase_keys = jwt.PyJWKClient(
+    "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com",
+    lifespan=3600, timeout=10)
+MAX_LOGIN_AGE = 600  # seconds between signing in with Firebase and reaching us
 Db = Annotated[Session, Depends(get_db)]
 
 
 def digest(value: str) -> str:
     return hmac.new(get_settings().secret_key.encode(), value.encode(), hashlib.sha256).hexdigest()
+
+
+def verify_firebase_token(token: str) -> dict:
+    project = get_settings().firebase_project_id
+    try:
+        claims = jwt.decode(token, firebase_keys.get_signing_key_from_jwt(token).key, algorithms=["RS256"],
+                            audience=project, issuer=f"https://securetoken.google.com/{project}", leeway=60,
+                            options={"require": ["exp", "iat", "sub", "auth_time"]})
+    except jwt.PyJWKClientConnectionError:
+        raise HTTPException(503, "Sign-in is not available right now. Please try again.") from None
+    except jwt.PyJWTError:
+        raise HTTPException(401, "Sign-in failed. Please try again.") from None
+    if not claims["sub"] or time.time() - claims["auth_time"] > MAX_LOGIN_AGE:
+        raise HTTPException(401, "This sign-in is too old. Please sign in again.")
+    return claims
 
 
 def make_access_token(user: User) -> str:

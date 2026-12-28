@@ -7,9 +7,10 @@
     "icon": "./assets/images/icon.png",
     "scheme": "linelekunda",
     "userInterfaceStyle": "light",
-    "ios": { "bundleIdentifier": "com.linelekunda.app" },
+    "ios": { "bundleIdentifier": "com.linelekunda.app", "googleServicesFile": "./GoogleService-Info.plist" },
     "android": {
       "package": "com.linelekunda.app",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -26,6 +27,10 @@
       ],
       "expo-sqlite",
       "expo-secure-store",
+      "expo-dev-client",
+      "@react-native-firebase/app",
+      "@react-native-firebase/auth",
+      ["expo-build-properties", { "ios": { "useFrameworks": "dynamic" } }],
       ["expo-notifications", { "color": "#0B6BCB", "defaultChannel": "default" }],
       [
         "expo-location",

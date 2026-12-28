@@ -47,7 +47,9 @@ class Status(str, enum.Enum):
 class User(Base):
     __tablename__ = "users"
     id: Mapped[uuid.UUID] = pk()
-    email: Mapped[str] = mapped_column(String(254), unique=True)
+    # Patients are known by their Firebase phone sign-in, admins by their verified email.
+    firebase_uid: Mapped[str | None] = mapped_column(String(128), unique=True)
+    email: Mapped[str | None] = mapped_column(String(254), unique=True)
     role: Mapped[Role] = mapped_column(str_enum(Role), default=Role.PATIENT)
     name: Mapped[str] = mapped_column(String(120), default="")
     phone: Mapped[str] = mapped_column(String(20), default="")
@@ -57,18 +59,6 @@ class User(Base):
     address: Mapped[str] = mapped_column(Text, default="")
     emergency_name: Mapped[str] = mapped_column(String(120), default="")
     emergency_phone: Mapped[str] = mapped_column(String(20), default="")
-    created_at: Mapped[datetime] = mapped_column(TS, default=now)
-
-
-class OtpCode(Base):
-    __tablename__ = "otp_codes"
-    id: Mapped[uuid.UUID] = pk()
-    email: Mapped[str] = mapped_column(String(254), index=True)
-    ip: Mapped[str] = mapped_column(String(64), index=True)
-    code_hash: Mapped[str] = mapped_column(String(64))
-    attempts: Mapped[int] = mapped_column(default=0)
-    expires_at: Mapped[datetime] = mapped_column(TS)
-    used_at: Mapped[datetime | None] = mapped_column(TS)
     created_at: Mapped[datetime] = mapped_column(TS, default=now)
 
 
